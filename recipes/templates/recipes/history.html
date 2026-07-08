@@ -1,0 +1,136 @@
+{% extends 'recipes/base.html' %}
+
+{% block title %}Recipe History - AI Recipe Generator & Nutrition Analyzer{% endblock %}
+{% block page_title %}Recipe History{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0 animate-fade-in">
+    <!-- Filter Card -->
+    <div class="card border-0 rounded-4 mb-4">
+        <div class="card-body p-4">
+            <form method="get" class="row g-3">
+                <!-- Search text -->
+                <div class="col-md-5">
+                    <div class="input-group shadow-sm rounded">
+                        <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                        <input type="text" name="q" value="{{ query }}" class="form-control border-start-0 ps-0" placeholder="Search by recipe name or ingredient...">
+                    </div>
+                </div>
+                
+                <!-- Cuisine filter -->
+                <div class="col-md-3">
+                    <select name="cuisine" class="form-select shadow-sm rounded">
+                        <option value="">All Cuisines</option>
+                        {% for choice in cuisine_choices %}
+                            <option value="{{ choice }}" {% if cuisine == choice %}selected{% endif %}>{{ choice }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Diet Goal filter -->
+                <div class="col-md-3">
+                    <select name="diet_goal" class="form-select shadow-sm rounded">
+                        <option value="">All Diet Goals</option>
+                        {% for choice in diet_choices %}
+                            <option value="{{ choice }}" {% if diet_goal == choice %}selected{% endif %}>{{ choice }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Submit -->
+                <div class="col-md-1 d-grid">
+                    <button type="submit" class="btn btn-primary rounded shadow-sm px-2">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- History Table Card -->
+    <div class="card border-0 rounded-4">
+        <div class="card-body p-4">
+            {% if page_obj %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Recipe Name</th>
+                            <th scope="col">Date Generated</th>
+                            <th scope="col">Cuisine</th>
+                            <th scope="col">Diet Goal</th>
+                            <th scope="col">Calories</th>
+                            <th scope="col" class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for recipe in page_obj %}
+                        <tr>
+                            <td>
+                                <strong class="text-dark">{{ recipe.recipe_name }}</strong>
+                                <small class="text-muted d-block">{{ recipe.recipe_content.short_description|truncatewords:10 }}</small>
+                            </td>
+                            <td>{{ recipe.created_at|date:"M d, Y h:i A" }}</td>
+                            <td><span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2 py-1">{{ recipe.cuisine }}</span></td>
+                            <td><span class="badge bg-warning bg-opacity-10 text-warning rounded-pill px-2 py-1" style="background-color: var(--accent-orange-light); color: var(--accent-orange);">{{ recipe.diet_goal }}</span></td>
+                            <td><span class="fw-semibold text-danger">{{ recipe.calories }} kcal</span></td>
+                            <td class="text-center">
+                                <div class="btn-group">
+                                    <a href="{% url 'recipe_detail' recipe.id %}" class="btn btn-sm btn-outline-success rounded-start px-3">
+                                        <i class="fa-solid fa-eye me-1"></i>View
+                                    </a>
+                                    <a href="{% url 'delete_recipe' recipe.id %}" class="btn btn-sm btn-outline-danger rounded-end px-3" onclick="return confirm('Are you sure you want to delete this recipe from history? This will also remove it from favorites.');">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+            <nav class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                <span class="small text-muted">Showing page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                <ul class="pagination pagination-sm m-0">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&cuisine={{ cuisine }}&diet_goal={{ diet_goal }}" aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                        <a class="page-link" href="?page={{ num }}&q={{ query }}&cuisine={{ cuisine }}&diet_goal={{ diet_goal }}">{{ num }}</a>
+                    </li>
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}&cuisine={{ cuisine }}&diet_goal={{ diet_goal }}" aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fa-solid fa-folder-open fa-3x text-muted opacity-30 mb-3"></i>
+                <h5>No recipes found</h5>
+                <p class="text-muted">You haven't generated any recipes that match the filter criteria.</p>
+                <a href="{% url 'generate_recipe' %}" class="btn btn-success rounded-pill px-4">Generate Recipe Now</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

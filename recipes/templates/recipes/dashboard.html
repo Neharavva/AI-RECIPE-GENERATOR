@@ -1,0 +1,670 @@
+{% extends 'recipes/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - AI Recipe Generator & Nutrition Analyzer{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Clean, premium warm background for visual excellence */
+    body {
+        background-color: #faf9f6 !important;
+        background-image: none !important;
+        transition: background 0.3s ease;
+    }
+
+    [data-theme="dark"] body {
+        background-color: #0b110e !important;
+        background-image: none !important;
+    }
+
+    /* Premium SaaS Hero banner styling */
+    .dashboard-hero {
+        background-color: #eafaf1 !important;
+        background-image: 
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 300' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='greenGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23eafaf1' stop-opacity='1'/%3E%3Cstop offset='60%25' stop-color='%23dcfce7' stop-opacity='1'/%3E%3Cstop offset='100%25' stop-color='%23f4faf5' stop-opacity='1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1000' height='300' fill='url(%23greenGrad)'/%3E%3Cpath d='M0,0 H520 C620,80 540,220 670,300 H0 Z' fill='%23dcfce7' opacity='0.5'/%3E%3C/svg%3E") !important;
+        background-size: cover !important;
+        background-repeat: no-repeat !important;
+        border: 1px solid rgba(22, 101, 52, 0.05) !important;
+        border-radius: 1.5rem !important;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 0.625rem 1.875rem rgba(0, 0, 0, 0.015) !important;
+        aspect-ratio: 1000 / 310;
+        width: 100%;
+        min-height: 19.375rem !important;
+    }
+
+    [data-theme="dark"] .dashboard-hero {
+        background-color: #0e1e16 !important;
+        background-image: 
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 300' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='darkGreenGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230b2416' stop-opacity='1'/%3E%3Cstop offset='60%25' stop-color='%23081e12' stop-opacity='1'/%3E%3Cstop offset='100%25' stop-color='%230a1c13' stop-opacity='1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1000' height='300' fill='url(%23darkGreenGrad)'/%3E%3Cpath d='M0,0 H520 C620,80 540,220 670,300 H0 Z' fill='%23052111' opacity='0.3'/%3E%3C/svg%3E") !important;
+        border: 1px solid rgba(76, 175, 80, 0.1) !important;
+        min-height: 19.375rem !important;
+    }
+
+    /* CSS Grid Hero Layout */
+    .hero-grid {
+        display: grid;
+        grid-template-columns: 60% 40%;
+        align-items: stretch;
+        height: 100%;
+        box-sizing: border-box;
+    }
+
+    .hero-left-col {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: clamp(1rem, 2.5vw, 2.5rem) clamp(1.5rem, 3.5vw, 3.125rem);
+    }
+
+    /* Decorative design elements inside Hero Card */
+    .hero-decor-dot-l {
+        position: absolute;
+        left: 1.25rem;
+        top: 1.25rem;
+        width: 4.375rem;
+        height: 7.5rem;
+        background-image: radial-gradient(rgba(22, 101, 52, 0.12) 1.5px, transparent 1.5px);
+        background-size: 10px 10px;
+        pointer-events: none;
+        z-index: 1;
+        opacity: 0.12;
+    }
+    .hero-decor-dot-r {
+        position: absolute;
+        right: 0.9375rem;
+        bottom: 0.9375rem;
+        width: 6.25rem;
+        height: 9.375rem;
+        background-image: radial-gradient(rgba(22, 101, 52, 0.12) 1.5px, transparent 1.5px);
+        background-size: 10px 10px;
+        pointer-events: none;
+        z-index: 1;
+        opacity: 0.12;
+    }
+    
+    [data-theme="dark"] .hero-decor-dot-l {
+        background-image: radial-gradient(rgba(76, 175, 80, 0.1) 1.5px, transparent 1.5px);
+    }
+    [data-theme="dark"] .hero-decor-dot-r {
+        background-image: radial-gradient(rgba(76, 175, 80, 0.1) 1.5px, transparent 1.5px);
+    }
+
+    .hero-decor-svg {
+        position: absolute;
+        fill: none;
+        stroke: rgba(22, 101, 52, 0.12);
+        stroke-width: 1.2;
+        pointer-events: none;
+        z-index: 1;
+        opacity: 0.12;
+        filter: blur(1px);
+    }
+    
+    [data-theme="dark"] .hero-decor-svg {
+        stroke: rgba(76, 175, 80, 0.12);
+    }
+
+    .hero-decor-hat {
+        left: 52%;
+        bottom: 8%;
+        width: 7.5%;
+        aspect-ratio: 1;
+    }
+    .hero-decor-carrot {
+        left: 49%;
+        top: 25.8%;
+        width: 7%;
+        aspect-ratio: 1;
+    }
+    .hero-decor-leaf-1 {
+        left: 1%;
+        top: 48.4%;
+        width: 5%;
+        height: 25.8%;
+    }
+    .hero-decor-leaf-2 {
+        left: 54%;
+        top: 9.6%;
+        width: 6%;
+        aspect-ratio: 1;
+    }
+
+    /* Hero Text Styles: clamp() based typography */
+    .slogan-badge {
+        background: #dcfce7 !important;
+        border: none !important;
+        color: #15803d !important;
+        font-size: clamp(0.65rem, 0.8vw, 0.75rem);
+        font-weight: 700 !important;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        border-radius: 1.875rem;
+        display: inline-block;
+        padding: clamp(0.2rem, 0.5vw, 0.375rem) clamp(0.5rem, 1vw, 0.875rem) !important;
+        width: fit-content;
+        margin-bottom: clamp(0.5rem, 1vw, 0.75rem) !important;
+    }
+
+    [data-theme="dark"] .slogan-badge {
+        background: rgba(22, 101, 52, 0.3) !important;
+        color: #81c784 !important;
+    }
+
+    .hero-title {
+        color: #111827;
+        font-weight: 800;
+        line-height: 1.15;
+        font-size: clamp(1.2rem, 2.5vw, 2.1rem) !important;
+        margin-bottom: clamp(0.4rem, 1vw, 0.75rem) !important;
+    }
+
+    .hero-title span.text-success {
+        color: #15803d !important;
+    }
+
+    [data-theme="dark"] .hero-title {
+        color: #f1f8f3;
+    }
+    [data-theme="dark"] .hero-title span.text-success {
+        color: #81c784 !important;
+    }
+
+    .hero-subtitle {
+        color: #4b5563;
+        font-weight: 500;
+        line-height: 1.35;
+        max-width: 32.5rem;
+        font-size: clamp(0.75rem, 1.1vw, 0.9rem) !important;
+        margin-bottom: clamp(0.5rem, 1.5vw, 1.1rem) !important;
+    }
+
+    [data-theme="dark"] .hero-subtitle {
+        color: #cbd5e1;
+    }
+
+    /* Button styles */
+    .btn-hero-generate {
+        background-color: #15803d !important;
+        border: none !important;
+        color: #ffffff !important;
+        border-radius: 3.125rem !important;
+        padding: clamp(0.4rem, 0.8vw, 0.65rem) clamp(1rem, 1.5vw, 1.5rem) !important;
+        font-size: clamp(0.75rem, 1vw, 0.9rem) !important;
+        font-weight: 700 !important;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0.25rem;
+    }
+
+    .btn-hero-generate:hover {
+        transform: translateY(-2px);
+        background-color: #166534 !important;
+        box-shadow: 0 0.625rem 1.5rem rgba(21, 128, 61, 0.2);
+    }
+
+    /* Seamless Image Blending and Positioning */
+    .hero-image-wrap {
+        position: absolute;
+        right: -3%;
+        top: 50%;
+        transform: translateY(-50%);
+        height: 122%;
+        aspect-ratio: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: visible;
+        pointer-events: none;
+        mix-blend-mode: multiply;
+        z-index: 1;
+    }
+
+    [data-theme="dark"] .hero-image-wrap {
+        mix-blend-mode: screen;
+    }
+
+    .hero-image {
+        height: 100%;
+        width: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+        transition: transform 0.3s ease;
+    }
+
+    [data-theme="dark"] .hero-image {
+        filter: invert(1) hue-rotate(180deg) brightness(0.8) contrast(1.15);
+    }
+
+    /* Stats Card Glassmorphism & Wave Decoration (Premium SaaS Aesthetic) */
+    .premium-stats-card {
+        border-radius: 1.5rem !important;
+        border: 1px solid rgba(255, 255, 255, 0.6) !important;
+        box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.03), 0 5px 15px -3px rgba(0, 0, 0, 0.01) !important;
+        transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease;
+        background: rgba(255, 255, 255, 0.85) !important;
+        backdrop-filter: blur(8px) !important;
+        aspect-ratio: 2.2 / 1;
+        max-height: 15rem;
+        box-sizing: border-box;
+    }
+
+    .premium-stats-card .card-body {
+        padding: 0 !important;
+    }
+
+    .premium-stats-card:hover {
+        transform: translateY(-6px) scale(1.02);
+        box-shadow: 0 20px 40px -10px rgba(22, 101, 52, 0.08), 0 10px 20px -5px rgba(0, 0, 0, 0.02) !important;
+        border-color: rgba(22, 101, 52, 0.15) !important;
+    }
+
+    .stats-recipes {
+        background: rgba(255, 255, 255, 0.85) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 250 150' preserveAspectRatio='none'%3E%3Cpath d='M150,150 Q180,105 210,135 T250,110 L250,150 Z' fill='%23eafaf1'/%3E%3C/svg%3E") no-repeat bottom right !important;
+        background-size: 9.375rem 5.625rem !important;
+    }
+    .stats-favorites {
+        background: rgba(255, 255, 255, 0.85) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 250 150' preserveAspectRatio='none'%3E%3Cpath d='M150,150 Q180,115 210,140 T250,120 L250,150 Z' fill='%23fffbeb'/%3E%3C/svg%3E") no-repeat bottom right !important;
+        background-size: 9.375rem 5.625rem !important;
+    }
+
+    [data-theme="dark"] .premium-stats-card {
+        background: rgba(17, 30, 22, 0.85) !important;
+        border: 1px solid rgba(255, 255, 255, 0.05) !important;
+        box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.25), 0 5px 15px -3px rgba(0, 0, 0, 0.15) !important;
+    }
+
+    [data-theme="dark"] .premium-stats-card:hover {
+        box-shadow: 0 20px 40px -10px rgba(76, 175, 80, 0.12), 0 10px 20px -5px rgba(0, 0, 0, 0.2) !important;
+        border-color: rgba(76, 175, 80, 0.2) !important;
+    }
+
+    [data-theme="dark"] .stats-recipes {
+         background: rgba(17, 30, 22, 0.85) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 250 150' preserveAspectRatio='none'%3E%3Cpath d='M150,150 Q180,105 210,135 T250,110 L250,150 Z' fill='%230c1f13'/%3E%3C/svg%3E") no-repeat bottom right !important;
+         background-size: 9.375rem 5.625rem !important;
+    }
+    [data-theme="dark"] .stats-favorites {
+         background: rgba(17, 30, 22, 0.85) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 250 150' preserveAspectRatio='none'%3E%3Cpath d='M150,150 Q180,115 210,140 T250,120 L250,150 Z' fill='%23221d0a'/%3E%3C/svg%3E") no-repeat bottom right !important;
+         background-size: 9.375rem 5.625rem !important;
+    }
+
+    /* Responsive Typography for Stats values */
+    .stats-number {
+        font-size: clamp(2.2rem, 3.5vw, 2.8rem) !important;
+    }
+    .stats-label {
+        font-size: clamp(0.85rem, 1.1vw, 0.95rem) !important;
+    }
+    .stats-link {
+        font-size: clamp(0.8rem, 1vw, 0.9rem) !important;
+    }
+
+    /* Grid for Statistics Cards */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2rem;
+    }
+
+    /* Subtle background outline decorations anchored securely to the container edges */
+    .decor-dot-grid-l {
+        position: absolute;
+        left: 0.5rem;
+        bottom: 25rem;
+        width: 7.5rem;
+        height: 7.5rem;
+        background-image: radial-gradient(rgba(22, 101, 52, 0.1) 1.5px, transparent 1.5px);
+        background-size: 14px 14px;
+        pointer-events: none;
+        z-index: 1;
+        opacity: 0.12 !important;
+        filter: blur(2px) !important;
+    }
+    .decor-dot-grid-r {
+        position: absolute;
+        right: 0.5rem;
+        bottom: 20rem;
+        width: 7.5rem;
+        height: 7.5rem;
+        background-image: radial-gradient(rgba(22, 101, 52, 0.1) 1.5px, transparent 1.5px);
+        background-size: 14px 14px;
+        pointer-events: none;
+        z-index: 1;
+        opacity: 0.12 !important;
+        filter: blur(2px) !important;
+    }
+    
+    [data-theme="dark"] .decor-dot-grid-l {
+        background-image: radial-gradient(rgba(76, 175, 80, 0.08) 1.5px, transparent 1.5px);
+    }
+    [data-theme="dark"] .decor-dot-grid-r {
+        background-image: radial-gradient(rgba(76, 175, 80, 0.08) 1.5px, transparent 1.5px);
+    }
+
+    .decor-bg-svg {
+        position: absolute;
+        fill: none;
+        stroke: rgba(22, 101, 52, 0.06);
+        stroke-width: 1.2;
+        pointer-events: none;
+        z-index: 1;
+    }
+    
+    [data-theme="dark"] .decor-bg-svg {
+        stroke: rgba(76, 175, 80, 0.05);
+    }
+
+    .decor-leaf-l {
+        left: 1.5rem;
+        bottom: 12.5rem;
+        width: 11rem;
+        height: 11rem;
+        transform: rotate(-15deg);
+        opacity: 0.15 !important;
+        filter: none !important;
+    }
+    .decor-spoon-r {
+        right: 1.5rem;
+        bottom: 0;
+        width: 15rem;
+        height: 15rem;
+        transform: rotate(-35deg);
+        opacity: 0.12 !important;
+        filter: none !important;
+    }
+
+    /* Garnish images page-anchored in rem with opacity/blur */
+    .garnish-l {
+        position: absolute;
+        left: 2rem;
+        bottom: 0;
+        max-width: 6.5rem;
+        z-index: 1;
+        mix-blend-mode: multiply;
+        opacity: 1.0 !important;
+        filter: none !important;
+        pointer-events: none;
+    }
+    .garnish-r {
+        position: absolute;
+        right: 2rem;
+        bottom: 0;
+        max-width: 8rem;
+        z-index: 1;
+        mix-blend-mode: multiply;
+        opacity: 1.0 !important;
+        filter: none !important;
+        pointer-events: none;
+    }
+
+    [data-theme="dark"] .garnish-l {
+        mix-blend-mode: screen;
+        filter: invert(1) hue-rotate(180deg) brightness(0.55) !important;
+    }
+    [data-theme="dark"] .garnish-r {
+        mix-blend-mode: screen;
+        filter: invert(1) hue-rotate(180deg) brightness(0.6) !important;
+    }
+
+    @keyframes bounceSlow {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-0.375rem); }
+    }
+    .animate-bounce-slow {
+        animation: bounceSlow 5s ease-in-out infinite;
+    }
+
+    /* Daily Tip Banner Styling */
+    .daily-tip-banner {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        opacity: 0;
+        transform: translateY(8px);
+        animation: tipFadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .daily-tip-text {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+    }
+    .daily-tip-banner .fa-leaf {
+        color: #15803d !important;
+    }
+    [data-theme="dark"] .daily-tip-banner .fa-leaf {
+        color: #81c784 !important;
+    }
+    .daily-tip-label {
+        font-weight: 600;
+        color: var(--text-main);
+    }
+    #dailyTipText {
+        color: var(--text-muted);
+    }
+    @keyframes tipFadeIn {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0 animate-fade-in position-relative" style="overflow: hidden; padding-bottom: 1.5rem !important;">
+    <!-- Background Outline Decorations -->
+    <div class="decor-dot-grid-l"></div>
+    <div class="decor-dot-grid-r"></div>
+    
+    <!-- Vector Leaf SVG Left -->
+    <div class="decor-bg-svg decor-leaf-l">
+        <svg viewBox="0 0 100 100" width="100%" height="100%">
+            <path d="M20,90 Q40,60 60,30" />
+            <path d="M30,73 C20,68 25,58 25,58 C25,58 35,62 30,73 Z" />
+            <path d="M38,62 C30,55 35,46 35,46 C35,46 45,48 38,62 Z" />
+            <path d="M47,48 C40,40 45,32 45,32 C45,32 53,35 47,48 Z" />
+            <path d="M33,70 C43,70 41,60 41,60 C41,60 49,58 33,70 Z" />
+            <path d="M43,57 C53,54 49,45 49,45 C49,45 56,42 43,57 Z" />
+            <path d="M52,43 C62,38 56,30 56,30 C56,30 62,26 52,43 Z" />
+        </svg>
+    </div>
+    
+    <!-- Vector Spoon SVG Right -->
+    <div class="decor-bg-svg decor-spoon-r">
+        <svg viewBox="0 0 100 100" width="100%" height="100%">
+            <path d="M10,90 L50,50" />
+            <path d="M45,45 C38,38 48,22 62,22 C76,22 78,38 71,45 C64,52 52,52 45,45 Z" />
+            <path d="M57,32 C58,35 60,35 62,32 C64,29 62,27 60,27 C58,27 56,29 57,32 Z" fill="none" />
+        </svg>
+    </div>
+
+    <!-- Premium SaaS Hero Banner -->
+    <div class="mb-4">
+        <div class="card dashboard-hero shadow-sm border-0">
+            <!-- Inner decoration elements -->
+            <div class="hero-decor-dot-l"></div>
+            <div class="hero-decor-dot-r"></div>
+            
+            <!-- Chef Hat SVG -->
+            <svg class="hero-decor-svg hero-decor-hat" viewBox="0 0 100 100">
+                <path d="M25,72 L75,72 L72,67 L28,67 Z" />
+                <path d="M28,67 C20,53 30,42 30,42 C35,32 50,37 50,44 C55,30 70,35 67,48 C67,48 65,67 52,67" />
+            </svg>
+            
+            <!-- Carrot SVG -->
+            <svg class="hero-decor-svg hero-decor-carrot" viewBox="0 0 100 100">
+                <path d="M40,25 C45,25 60,35 65,48 L68,68 C68,71 65,74 62,74 L42,70 L25,48 C20,38 30,25 40,25 Z" />
+                <path d="M68,68 L78,74 M68,68 L74,62 M68,68 L72,70" />
+            </svg>
+
+            <!-- Small leaves SVGs -->
+            <svg class="hero-decor-svg hero-decor-leaf-1" viewBox="0 0 100 100">
+                <path d="M30,80 Q50,55 70,30" />
+                <path d="M42,65 C40,55 52,58 52,58 Z" />
+                <path d="M47,60 C37,60 40,50 40,50 Z" />
+            </svg>
+
+            <svg class="hero-decor-svg hero-decor-leaf-2" viewBox="0 0 100 100">
+                <path d="M20,80 Q50,50 80,20 M50,50 C40,40 55,42 55,42 Z" />
+            </svg>
+
+            <div class="card-body p-0 position-relative hero-grid" style="z-index: 2; height: 100%;">
+                <div class="hero-left-col">
+                    <span class="badge mb-3 slogan-badge">
+                        Cook Smart. Eat Better. Live Healthy.
+                    </span>
+                    <h1 class="hero-title mb-3" style="font-family: 'Outfit', sans-serif;">
+                        AI-Powered Recipes,<br>Made <span class="text-success">Just for You.</span>
+                    </h1>
+                    <p class="hero-subtitle mb-4">
+                        Turn your ingredients into delicious, personalized recipes with nutrition analysis in seconds.
+                    </p>
+                    <div class="mt-2">
+                        <a href="{% url 'generate_recipe' %}" class="btn btn-hero-generate shadow-sm">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Recipe Now <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Scaled Image Wrap -->
+                <div class="hero-image-wrap">
+                    <img src="{% static 'recipes/images/healthy_cooking_hero.png' %}?v=178288" alt="Healthy Cooking Ingredients Banner Image" class="hero-image animate-bounce-slow">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats cards section -->
+    <div class="stats-grid mb-4 position-relative" style="z-index: 3;">
+        <div class="card text-center border-0 p-4 premium-stats-card stats-recipes">
+            <div class="card-body d-flex flex-column justify-content-center">
+                <div class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success rounded-circle p-3 mx-auto mb-3" style="width: 60px; height: 60px; background-color: #eafaf1 !important;">
+                    <i class="fa-solid fa-utensils fa-lg" style="color: #15803d !important;"></i>
+                </div>
+                <h2 class="fw-bold mb-1 stats-number" style="font-family: 'Outfit', sans-serif; color: #111827 !important;">{{ total_recipes }}</h2>
+                <p class="text-muted fw-medium mb-0 stats-label">Total Recipes Generated</p>
+                <a href="{% url 'history' %}" class="text-success mt-3 text-decoration-none fw-bold small stats-link">View History <i class="fa-solid fa-arrow-right small ms-1"></i></a>
+            </div>
+        </div>
+        <div class="card text-center border-0 p-4 premium-stats-card stats-favorites">
+            <div class="card-body d-flex flex-column justify-content-center">
+                <div class="d-inline-flex align-items-center justify-content-center bg-warning bg-opacity-10 text-warning rounded-circle p-3 mx-auto mb-3" style="width: 60px; height: 60px; background-color: #fffbeb !important;">
+                    <i class="fa-solid fa-heart fa-lg" style="color: #f59e0b !important;"></i>
+                </div>
+                <h2 class="fw-bold mb-1 stats-number" style="font-family: 'Outfit', sans-serif; color: #111827 !important;">{{ saved_recipes }}</h2>
+                <p class="text-muted fw-medium mb-0 stats-label">Saved Favorites</p>
+                <a href="{% url 'favorites' %}" class="text-success mt-3 text-decoration-none fw-bold small stats-link">View Favorites <i class="fa-solid fa-arrow-right small ms-1"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Today's Healthy Tip Banner -->
+    <div class="daily-tip-banner mb-3 text-center position-relative" style="z-index: 3;">
+        <span class="daily-tip-text">
+            <i class="fa-solid fa-leaf text-success me-1"></i>
+            <strong class="daily-tip-label">Today's Healthy Tip:</strong>
+            <span id="dailyTipText"></span>
+        </span>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function() {
+        const tips = [
+            "Carrots are rich in Vitamin A and support healthy vision.",
+            "Apples help maintain digestive health.",
+            "Spinach is rich in iron and helps maintain healthy blood.",
+            "Oranges boost immunity with Vitamin C.",
+            "Broccoli supports digestion and bone health.",
+            "Avocados are rich in healthy fats for heart health.",
+            "Bananas provide instant energy.",
+            "Blueberries are rich in antioxidants for brain health.",
+            "Garlic supports immunity and heart health.",
+            "Cucumbers keep the body hydrated.",
+            "Kiwis are rich in Vitamin C and improve immunity.",
+            "Watermelon helps keep the body hydrated.",
+            "Almonds are good for brain and heart health.",
+            "Salmon is rich in Omega-3 for heart and brain health.",
+            "Milk strengthens bones with calcium.",
+            "Tomatoes support heart health.",
+            "Lemons aid digestion and provide Vitamin C.",
+            "Onions contain antioxidants and support bone health.",
+            "Strawberries boost heart health and skin quality.",
+            "Cherries help reduce inflammation and improve sleep.",
+            "Grapes are rich in antioxidants for heart health.",
+            "Mangoes are rich in Vitamin A and C.",
+            "Pineapples help digestion.",
+            "Corn provides fiber and energy.",
+            "Sweet potatoes are rich in Vitamin A.",
+            "Eggs are a high-quality protein source for muscle growth.",
+            "Green tea boosts metabolism and brain function.",
+            "Mushrooms support immunity with Vitamin D.",
+            "Chicken is a high protein source for muscle repair.",
+            "Oats are high in soluble fiber for heart health.",
+            "Pumpkin supports immune system and skin health.",
+            "Chili peppers speed up metabolism and relieve pain.",
+            "Whole wheat supports steady energy levels.",
+            "Water is crucial for cellular function and hydration.",
+            "Salads provide a variety of vitamins and fiber.",
+            "Honey is a natural energy source and has antibacterial properties.",
+            "Dark chocolate is rich in antioxidants for a mood boost.",
+            "Beans are an excellent source of plant-based protein and fiber.",
+            "Peas are a good source of vitamins and minerals.",
+            "Coconut provides healthy medium-chain fats.",
+            "Peaches promote healthy skin and digestion.",
+            "Pears are high in dietary fiber for colon health.",
+            "Melons are hydrating and rich in vitamins.",
+            "Walnuts contain Omega-3 and promote brain health.",
+            "Cabbage supports digestion and reduces inflammation.",
+            "Yogurt contains probiotics for gut health.",
+            "Basil has anti-inflammatory and antibacterial properties.",
+            "Cheese is rich in calcium and protein.",
+            "Cantaloupe is rich in Vitamin A for eye health.",
+            "Shrimp is high in protein and rich in selenium.",
+            "Tuna is a good source of protein and heart-healthy fats.",
+            "Whole wheat pasta provides slow-digesting carbohydrates for lasting energy.",
+            "Chia seeds are high in Omega-3 and fiber.",
+            "Flax seeds promote digestive and heart health.",
+            "Kale is a nutrient-dense leafy green for overall health.",
+            "Cranberries promote urinary tract health.",
+            "Yams are an excellent source of complex carbs and fiber.",
+            "Tofu is high in calcium and plant protein.",
+            "Olive oil is rich in monounsaturated fats for heart health.",
+            "Quinoa is a complete protein containing all nine essential amino acids."
+        ];
+
+        // Seeded random tip logic based on calendar date
+        function getDailyTipIndex(dateString, arrayLength) {
+            let seed = 0;
+            for (let i = 0; i < dateString.length; i++) {
+                seed += dateString.charCodeAt(i) * (i + 1);
+            }
+            // Deterministic pseudo-random float generator based on Math.sin
+            const x = Math.sin(seed) * 10000;
+            const randomValue = x - Math.floor(x);
+            return Math.floor(randomValue * arrayLength);
+        }
+
+        // Get local YYYY-MM-DD date string
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        const dateString = `${yyyy}-${mm}-${dd}`;
+
+        const dailyTipIndex = getDailyTipIndex(dateString, tips.length);
+        const dailyTip = tips[dailyTipIndex];
+
+        const tipTextElement = document.getElementById('dailyTipText');
+        if (tipTextElement) {
+            tipTextElement.textContent = dailyTip;
+        }
+    })();
+</script>
+{% endblock %}

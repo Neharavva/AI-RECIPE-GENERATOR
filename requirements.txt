@@ -1,0 +1,6 @@
+django
+mysqlclient
+google-generativeai
+python-dotenv
+django-crispy-forms
+crispy-bootstrap5

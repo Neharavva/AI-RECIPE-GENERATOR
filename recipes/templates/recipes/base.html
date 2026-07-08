@@ -1,0 +1,218 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI Recipe Generator & Nutrition Analyzer{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="{% static 'recipes/css/style.css' %}?v=178291">
+    <script>
+        // Inline script to prevent screen flashing on theme load
+        (function() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme) {
+                document.documentElement.setAttribute('data-theme', savedTheme);
+            } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <div class="wrapper">
+        <!-- Sidebar Navigation -->
+        {% if user.is_authenticated %}
+        <nav id="sidebar">
+            <div class="sidebar-top">
+                <div class="sidebar-header d-flex align-items-center position-relative">
+                    <!-- Subtle leaf outline background behind logo -->
+                    <div class="decor-leaf-logo">
+                        <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.2">
+                            <path d="M30,80 Q50,50 80,20 M50,50 C40,40 55,42 55,42 Z" />
+                            <path d="M42,65 C40,55 52,58 52,58 Z" />
+                            <path d="M47,60 C37,60 40,50 40,50 Z" />
+                        </svg>
+                    </div>
+                    <!-- Circular logo backdrop -->
+                    <div class="brand-logo-circle d-flex align-items-center justify-content-center text-white">
+                        <i class="fa-solid fa-utensils"></i>
+                    </div>
+                    <div>
+                        <span class="m-0 brand-font text-success">ChefGemini</span>
+                        <small class="d-block brand-subtitle text-muted">AI Recipe Analyzer</small>
+                    </div>
+                </div>
+                <div class="logo-divider"></div>
+
+                <ul class="list-unstyled components">
+                    <li class="{% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'dashboard_alias' %}active{% endif %}">
+                        <a href="{% url 'dashboard' %}">
+                            <span class="nav-icon-wrap"><i class="fa-solid fa-house"></i></span>
+                            <span class="nav-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="{% if request.resolver_match.url_name == 'generate_recipe' %}active{% endif %}">
+                        <a href="{% url 'generate_recipe' %}">
+                            <span class="nav-icon-wrap"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                            <span class="nav-text">Generate Recipe</span>
+                        </a>
+                    </li>
+                    <li class="{% if request.resolver_match.url_name == 'favorites' %}active{% endif %}">
+                        <a href="{% url 'favorites' %}">
+                            <span class="nav-icon-wrap"><i class="fa-solid fa-heart"></i></span>
+                            <span class="nav-text">Saved Favorites</span>
+                        </a>
+                    </li>
+                    <li class="{% if request.resolver_match.url_name == 'history' %}active{% endif %}">
+                        <a href="{% url 'history' %}">
+                            <span class="nav-icon-wrap"><i class="fa-solid fa-clock-rotate-left"></i></span>
+                            <span class="nav-text">Recipe History</span>
+                        </a>
+                    </li>
+                    <li class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+                        <a href="{% url 'profile' %}">
+                            <span class="nav-icon-wrap"><i class="fa-solid fa-user"></i></span>
+                            <span class="nav-text">My Profile</span>
+                        </a>
+                    </li>
+                    
+                    {% if user.is_superuser or user.is_staff %}
+                    <li class="admin-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+                        <a href="{% url 'admin_dashboard' %}">
+                            <span class="nav-icon-wrap"><i class="fa-solid fa-user-shield"></i></span>
+                            <span class="nav-text">Admin Panel</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+            
+            <div class="sidebar-bottom position-relative">
+                <div class="logo-divider"></div>
+                <!-- Faint dotted pattern near bottom -->
+                <div class="sidebar-decor-dots"></div>
+                <ul class="list-unstyled components">
+                    <li class="logout-item">
+                        <a href="{% url 'logout' %}" class="text-danger">
+                            <span class="nav-icon-wrap text-danger"><i class="fa-solid fa-right-from-bracket"></i></span>
+                            <span class="nav-text">Logout</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        {% endif %}
+
+        <!-- Page Content -->
+        <div id="content">
+            {% if user.is_authenticated %}
+            <!-- Top Navbar -->
+            <nav class="navbar navbar-expand-lg top-navbar py-3 px-0">
+                <div class="container-fluid p-0">
+                    <h2 class="m-0 text-dark fw-bold navbar-title" style="font-family: 'Outfit', sans-serif; letter-spacing: -0.02em;">
+                        {% block page_title %}Dashboard{% endblock %}
+                    </h2>
+                    
+                    <div class="navbar-right-menu">
+                        <button id="themeToggle" class="btn btn-theme-toggle rounded-pill px-3 no-print" type="button">
+                            <i class="fa-solid fa-moon me-1"></i> Dark
+                        </button>
+                        <span class="text-muted d-none d-md-inline" style="font-size: 0.95rem;">Welcome, <strong class="text-lowercase text-dark fw-bold">{{ user.first_name|default:user.username }}</strong></span>
+                        <div class="dropdown">
+                            <button class="btn btn-account-toggle dropdown-toggle rounded-pill px-3" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fa-regular fa-circle-user me-1"></i> Account
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end border-0 shadow" aria-labelledby="userDropdown">
+                                <li><a class="dropdown-menu-item dropdown-item py-2" href="{% url 'profile' %}"><i class="fa-solid fa-user me-2 text-muted"></i> Profile</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-menu-item dropdown-item py-2 text-danger" href="{% url 'logout' %}"><i class="fa-solid fa-right-from-bracket me-2"></i> Logout</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+            {% else %}
+            <!-- Public Theme Toggle (Top Right) -->
+            <div class="d-flex justify-content-end p-3 no-print">
+                <button id="themeToggle" class="btn btn-theme-toggle rounded-pill px-3 shadow-sm" type="button">
+                    <i class="fa-solid fa-moon me-1"></i> Mode
+                </button>
+            </div>
+            {% endif %}
+
+            <!-- Message Banners -->
+            {% if messages %}
+            <div class="row mb-4">
+                <div class="col-12">
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm rounded-3" role="alert">
+                        {% if message.tags == 'success' %}
+                            <i class="fa-solid fa-circle-check text-success me-2"></i>
+                        {% elif message.tags == 'error' %}
+                            <i class="fa-solid fa-circle-xmark text-danger me-2"></i>
+                        {% elif message.tags == 'warning' %}
+                            <i class="fa-solid fa-circle-exclamation text-warning me-2"></i>
+                        {% else %}
+                            <i class="fa-solid fa-circle-info text-info me-2"></i>
+                        {% endif %}
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Main Block content -->
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 Bundle JS (Includes Popper) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Enhanced Theme Toggle Script
+        (function() {
+            const btn = document.getElementById('themeToggle');
+            if (!btn) return;
+
+            const icon = btn.querySelector('i');
+            const themeText = btn.lastChild; // The " Mode" text node
+            
+            const updateToggleUI = (theme) => {
+                if (theme === 'dark') {
+                    icon.className = 'fa-solid fa-sun me-1';
+                    if (themeText.nodeType === Node.TEXT_NODE) themeText.textContent = ' Light';
+                } else {
+                    icon.className = 'fa-solid fa-moon me-1';
+                    if (themeText.nodeType === Node.TEXT_NODE) themeText.textContent = ' Dark';
+                }
+            };
+            
+            // Initial UI update based on current theme
+            let currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+            updateToggleUI(currentTheme);
+            
+            btn.addEventListener('click', () => {
+                currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', currentTheme);
+                localStorage.setItem('theme', currentTheme);
+                updateToggleUI(currentTheme);
+                
+                // Optional: trigger a custom event for other components to react
+                window.dispatchEvent(new CustomEvent('themeChanged', { detail: { theme: currentTheme } }));
+            });
+        })();
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,207 @@
+{% extends 'recipes/base.html' %}
+
+{% block title %}Admin Dashboard - AI Recipe Generator & Nutrition Analyzer{% endblock %}
+{% block page_title %}Admin Control Panel{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0 animate-fade-in">
+    <!-- Stat Cards Grid -->
+    <div class="row g-4 mb-4">
+        <!-- Card 1 -->
+        <div class="col-md-4 col-lg-2.4 col-sm-6">
+            <div class="card border-0 shadow-sm rounded-4 text-center p-3 h-100">
+                <div class="card-body p-0 d-flex flex-column justify-content-center">
+                    <span class="text-muted small uppercase">Total Users</span>
+                    <h2 class="fw-bold text-dark mt-1 mb-0">{{ total_users }}</h2>
+                </div>
+            </div>
+        </div>
+        <!-- Card 2 -->
+        <div class="col-md-4 col-lg-2.4 col-sm-6">
+            <div class="card border-0 shadow-sm rounded-4 text-center p-3 h-100">
+                <div class="card-body p-0 d-flex flex-column justify-content-center">
+                    <span class="text-muted small uppercase">AI Recipes Generated</span>
+                    <h2 class="fw-bold text-success mt-1 mb-0">{{ total_recipes }}</h2>
+                </div>
+            </div>
+        </div>
+        <!-- Card 3 -->
+        <div class="col-md-4 col-lg-2.4 col-sm-6">
+            <div class="card border-0 shadow-sm rounded-4 text-center p-3 h-100">
+                <div class="card-body p-0 d-flex flex-column justify-content-center">
+                    <span class="text-muted small uppercase">Saved Favorites</span>
+                    <h2 class="fw-bold text-orange mt-1 mb-0">{{ total_saved }}</h2>
+                </div>
+            </div>
+        </div>
+        <!-- Card 4 -->
+        <div class="col-md-6 col-lg-2.4 col-sm-6">
+            <div class="card border-0 shadow-sm rounded-4 text-center p-3 h-100">
+                <div class="card-body p-0 d-flex flex-column justify-content-center">
+                    <span class="text-muted small uppercase">Popular Cuisine</span>
+                    <h3 class="fw-bold text-primary mt-1 mb-0" style="font-size: 1.3rem;">{{ pop_cuisine }}</h3>
+                </div>
+            </div>
+        </div>
+        <!-- Card 5 -->
+        <div class="col-md-6 col-lg-2.4 col-sm-12">
+            <div class="card border-0 shadow-sm rounded-4 text-center p-3 h-100">
+                <div class="card-body p-0 d-flex flex-column justify-content-center">
+                    <span class="text-muted small uppercase">Common Diet Goal</span>
+                    <h3 class="fw-bold text-dark mt-1 mb-0" style="font-size: 1.3rem; color: #6d4c41 !important;">{{ pop_diet }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Management Sections tab layout -->
+    <div class="row">
+        <!-- User Management Card -->
+        <div class="col-12 mb-4">
+            <div class="card border-0 rounded-4">
+                <div class="card-header bg-transparent border-0 pt-4 pb-2 px-4 d-flex flex-wrap justify-content-between align-items-center">
+                    <h4 class="fw-bold m-0 text-dark"><i class="fa-solid fa-users text-success me-2"></i>User Directory</h4>
+                    <form method="get" class="mt-2 mt-md-0" style="min-width: 250px;">
+                        <input type="hidden" name="recipe_q" value="{{ recipe_q }}">
+                        <div class="input-group input-group-sm shadow-sm rounded">
+                            <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                            <input type="text" name="user_q" value="{{ user_q }}" class="form-control border-start-0 ps-0" placeholder="Search user directory...">
+                        </div>
+                    </form>
+                </div>
+                <div class="card-body p-4 pt-2">
+                    {% if users %}
+                    <div class="table-responsive">
+                        <table class="table align-middle table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Full Name</th>
+                                    <th>Email Address</th>
+                                    <th>Joined Date</th>
+                                    <th class="text-center">Generated</th>
+                                    <th class="text-center">Favorites</th>
+                                    <th class="text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for u in users %}
+                                <tr>
+                                    <td><strong>{{ u.first_name }} {{ u.last_name }}</strong></td>
+                                    <td>{{ u.email }}</td>
+                                    <td>{{ u.date_joined|date:"M d, Y" }}</td>
+                                    <td class="text-center"><span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2.5">{{ u.gen_count }}</span></td>
+                                    <td class="text-center"><span class="badge bg-warning bg-opacity-10 text-warning rounded-pill px-2.5" style="background-color: var(--accent-orange-light); color: var(--accent-orange);">{{ u.saved_count }}</span></td>
+                                    <td class="text-center">
+                                        {% if u.is_superuser %}
+                                        <span class="text-muted small">Protected Admin</span>
+                                        {% else %}
+                                        <a href="{% url 'admin_delete_user' u.id %}" class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="return confirm('DANGER: Delete user account \'{{ u.first_name }} {{ u.last_name }}\' and all associated recipe logs?');">
+                                            <i class="fa-solid fa-user-minus"></i> Delete
+                                        </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- User Pagination -->
+                    {% if users.has_other_pages %}
+                    <nav class="d-flex justify-content-between align-items-center mt-3 pt-2">
+                        <span class="small text-muted">Page {{ users.number }} of {{ users.paginator.num_pages }}</span>
+                        <ul class="pagination pagination-sm m-0">
+                            {% if users.has_previous %}
+                            <li class="page-item"><a class="page-link" href="?user_page={{ users.previous_page_number }}&user_q={{ user_q }}&recipe_q={{ recipe_q }}">&laquo;</a></li>
+                            {% endif %}
+                            {% for num in users.paginator.page_range %}
+                            <li class="page-item {% if users.number == num %}active{% endif %}"><a class="page-link" href="?user_page={{ num }}&user_q={{ user_q }}&recipe_q={{ recipe_q }}">{{ num }}</a></li>
+                            {% endfor %}
+                            {% if users.has_next %}
+                            <li class="page-item"><a class="page-link" href="?user_page={{ users.next_page_number }}&user_q={{ user_q }}&recipe_q={{ recipe_q }}">&raquo;</a></li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                    {% else %}
+                    <p class="text-muted text-center py-3">No matching users found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recipe Database Card -->
+        <div class="col-12">
+            <div class="card border-0 rounded-4">
+                <div class="card-header bg-transparent border-0 pt-4 pb-2 px-4 d-flex flex-wrap justify-content-between align-items-center">
+                    <h4 class="fw-bold m-0 text-dark"><i class="fa-solid fa-file-invoice text-success me-2"></i>Global Recipe Database</h4>
+                    <form method="get" class="mt-2 mt-md-0" style="min-width: 250px;">
+                        <input type="hidden" name="user_q" value="{{ user_q }}">
+                        <div class="input-group input-group-sm shadow-sm rounded">
+                            <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                            <input type="text" name="recipe_q" value="{{ recipe_q }}" class="form-control border-start-0 ps-0" placeholder="Search recipes database...">
+                        </div>
+                    </form>
+                </div>
+                <div class="card-body p-4 pt-2">
+                    {% if recipes %}
+                    <div class="table-responsive">
+                        <table class="table align-middle table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Recipe Name</th>
+                                    <th>Generated By</th>
+                                    <th>Cuisine</th>
+                                    <th>Diet Goal</th>
+                                    <th class="text-center">Saves</th>
+                                    <th>Date Generated</th>
+                                    <th class="text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for r in recipes %}
+                                <tr>
+                                    <td><strong>{{ r.recipe_name }}</strong></td>
+                                    <td>{{ r.user.first_name|default:r.user.username }} ({{ r.user.email }})</td>
+                                    <td><span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2 py-1">{{ r.cuisine }}</span></td>
+                                    <td><span class="badge bg-warning bg-opacity-10 text-warning rounded-pill px-2 py-1" style="background-color: var(--accent-orange-light); color: var(--accent-orange);">{{ r.diet_goal }}</span></td>
+                                    <td class="text-center"><span class="fw-bold text-dark">{{ r.save_count }}</span></td>
+                                    <td>{{ r.created_at|date:"M d, Y H:i" }}</td>
+                                    <td class="text-center">
+                                        <div class="btn-group">
+                                            <a href="{% url 'recipe_detail' r.id %}" class="btn btn-sm btn-outline-success rounded-start px-2.5">View</a>
+                                            <a href="{% url 'admin_delete_recipe' r.id %}" class="btn btn-sm btn-outline-danger rounded-end px-2.5" onclick="return confirm('DANGER: Delete recipe \'{{ r.recipe_name }}\' from system and all user bookmark logs?');">Delete</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Recipe Pagination -->
+                    {% if recipes.has_other_pages %}
+                    <nav class="d-flex justify-content-between align-items-center mt-3 pt-2">
+                        <span class="small text-muted">Page {{ recipes.number }} of {{ recipes.paginator.num_pages }}</span>
+                        <ul class="pagination pagination-sm m-0">
+                            {% if recipes.has_previous %}
+                            <li class="page-item"><a class="page-link" href="?recipe_page={{ recipes.previous_page_number }}&user_q={{ user_q }}&recipe_q={{ recipe_q }}">&laquo;</a></li>
+                            {% endif %}
+                            {% for num in recipes.paginator.page_range %}
+                            <li class="page-item {% if recipes.number == num %}active{% endif %}"><a class="page-link" href="?recipe_page={{ num }}&user_q={{ user_q }}&recipe_q={{ recipe_q }}">{{ num }}</a></li>
+                            {% endfor %}
+                            {% if recipes.has_next %}
+                            <li class="page-item"><a class="page-link" href="?recipe_page={{ recipes.next_page_number }}&user_q={{ user_q }}&recipe_q={{ recipe_q }}">&raquo;</a></li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                    {% else %}
+                    <p class="text-muted text-center py-3">No matching recipes found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

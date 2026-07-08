@@ -1,0 +1,312 @@
+{% extends 'recipes/base.html' %}
+
+{% block title %}{{ recipe.recipe_name }} - Details{% endblock %}
+{% block page_title %}Recipe Details{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0 animate-fade-in">
+    <!-- Header Controls -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <a href="{% url 'history' %}" class="btn btn-outline-secondary rounded-pill px-3 mb-2 mb-md-0">
+            <i class="fa-solid fa-arrow-left me-2"></i>Back to History
+        </a>
+        
+        <div class="d-flex gap-2">
+            {% if is_saved %}
+            <a href="{% url 'delete_favorite' saved_recipe.id %}" class="btn btn-outline-danger rounded-pill px-4">
+                <i class="fa-solid fa-heart-crack me-2"></i>Remove Favorite
+            </a>
+            {% else %}
+            <a href="{% url 'save_recipe' recipe.id %}" class="btn btn-accent rounded-pill px-4">
+                <i class="fa-solid fa-heart me-2"></i>Save Recipe
+            </a>
+            {% endif %}
+            
+            <form action="{% url 'generate_recipe' %}" method="post" id="generateAnotherForm" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="ingredients" value="{{ recipe.ingredients }}">
+                <input type="hidden" name="cuisine" value="{{ recipe.cuisine }}">
+                <input type="hidden" name="diet_goal" value="{{ recipe.diet_goal }}">
+                <input type="hidden" name="meal_type" value="{{ recipe.meal_type }}">
+                <input type="hidden" name="servings" value="{{ recipe.servings }}">
+                <input type="hidden" name="exclude_name" value="{{ recipe.recipe_name }}">
+                <button type="submit" class="btn btn-success rounded-pill px-4" title="Generate a different recipe with same ingredients">
+                    <i class="fa-solid fa-rotate me-2"></i>Generate Another
+                </button>
+            </form>
+
+            <button onclick="window.print()" class="btn btn-outline-primary rounded-pill px-3">
+                <i class="fa-solid fa-print me-2"></i>Print
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Recipe Card -->
+    <div class="row">
+        <!-- Left Column: Details, Ingredients, Steps -->
+        <div class="col-lg-8 mb-4">
+            <div class="card border-0 rounded-4 mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h2 class="fw-bold text-success m-0">{{ recipe.recipe_name }}</h2>
+                        <span class="badge bg-success bg-opacity-15 text-success rounded-pill px-3 py-2 fw-semibold">{{ recipe.cuisine }}</span>
+                    </div>
+                    
+                    <p class="text-muted lead mb-4">{{ content.short_description }}</p>
+                    
+                    <!-- Time & Difficulty Grid -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-6 col-md-3">
+                            <div class="p-3 border rounded-3 text-center bg-light">
+                                <i class="fa-solid fa-clock-four text-success fa-lg mb-2"></i>
+                                <span class="d-block text-muted small uppercase">Prep Time</span>
+                                <strong class="text-dark">{{ content.prep_time }}</strong>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="p-3 border rounded-3 text-center bg-light">
+                                <i class="fa-solid fa-fire text-success fa-lg mb-2"></i>
+                                <span class="d-block text-muted small uppercase">Cook Time</span>
+                                <strong class="text-dark">{{ content.cook_time }}</strong>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="p-3 border rounded-3 text-center bg-light">
+                                <i class="fa-solid fa-hourglass-half text-success fa-lg mb-2"></i>
+                                <span class="d-block text-muted small uppercase">Total Time</span>
+                                <strong class="text-dark">{{ content.total_time }}</strong>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="p-3 border rounded-3 text-center bg-light">
+                                <i class="fa-solid fa-gauge-high text-success fa-lg mb-2"></i>
+                                <span class="d-block text-muted small uppercase">Difficulty</span>
+                                <strong class="text-dark">{{ content.difficulty }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4 text-muted opacity-25">
+                    
+                    <!-- Ingredients List -->
+                    <h4 class="fw-bold text-dark mb-3"><i class="fa-solid fa-carrot text-success me-2"></i>Ingredients Checklist</h4>
+                    <p class="text-muted small mb-3">Click on ingredients to check them off as you prepare.</p>
+                    
+                    {% if user_ingredients %}
+                    <h6 class="fw-bold text-success mb-2">Your Ingredients</h6>
+                    <div class="row g-2 mb-4">
+                        {% for ing in user_ingredients %}
+                        <div class="col-md-6">
+                            <div class="form-check p-2 ps-4 border rounded-3 bg-light bg-opacity-50">
+                                <input class="form-check-input ms-[-1.5rem]" type="checkbox" id="ing-user-{{ forloop.counter }}">
+                                <label class="form-check-label text-dark fw-medium ms-2" for="ing-user-{{ forloop.counter }}">
+                                    {{ ing }}
+                                </label>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% if pantry_ingredients %}
+                    <h6 class="fw-bold text-success mb-2">Common Pantry Ingredients Used</h6>
+                    <div class="row g-2 mb-4">
+                        {% for ing in pantry_ingredients %}
+                        <div class="col-md-6">
+                            <div class="form-check p-2 ps-4 border rounded-3 bg-light bg-opacity-50">
+                                <input class="form-check-input ms-[-1.5rem]" type="checkbox" id="ing-pantry-{{ forloop.counter }}">
+                                <label class="form-check-label text-dark fw-medium ms-2" for="ing-pantry-{{ forloop.counter }}">
+                                    {{ ing }}
+                                </label>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% if not user_ingredients and not pantry_ingredients %}
+                    <div class="row g-2 mb-4">
+                        {% for ing in ingredients_list %}
+                        <div class="col-md-6">
+                            <div class="form-check p-2 ps-4 border rounded-3 bg-light bg-opacity-50">
+                                <input class="form-check-input ms-[-1.5rem]" type="checkbox" id="ing-{{ forloop.counter }}">
+                                <label class="form-check-label text-dark fw-medium ms-2" for="ing-{{ forloop.counter }}">
+                                    {{ ing }}
+                                </label>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <hr class="my-4 text-muted opacity-25">
+                    
+                    <!-- Steps -->
+                    <h4 class="fw-bold text-dark mb-3"><i class="fa-solid fa-kitchen-set text-success me-2"></i>Preparation Steps</h4>
+                    <p class="text-muted small mb-3">Click on a step to mark it as completed.</p>
+                    <div class="steps-container">
+                        {% for step in steps %}
+                        <div class="step-item d-flex align-items-start" onclick="toggleStep(this)">
+                            <div class="step-icon bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 28px; height: 28px; min-width: 28px;">
+                                <span class="small fw-bold">{{ forloop.counter }}</span>
+                            </div>
+                            <div class="step-text text-dark fw-medium">{{ step }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Column: Nutrition & Alternatives -->
+        <div class="col-lg-4">
+            <!-- Nutrition Card -->
+            <div class="card border-0 rounded-4 mb-4">
+                <div class="card-header bg-transparent border-0 pt-4 pb-2 px-4">
+                    <h4 class="fw-bold m-0"><i class="fa-solid fa-chart-pie text-success me-2"></i>Nutrition Analysis</h4>
+                </div>
+                <div class="card-body px-4 pb-4 pt-2">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="nutri-card calories">
+                                <div class="nutri-value text-orange">{{ nutrition_info.calories }}</div>
+                                <div class="nutri-label">Calories (kcal)</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="nutri-card protein">
+                                <div class="nutri-value text-success">{{ nutrition_info.protein }}g</div>
+                                <div class="nutri-label">Protein</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="nutri-card carbs">
+                                <div class="nutri-value text-primary">{{ nutrition_info.carbohydrates }}g</div>
+                                <div class="nutri-label">Carbs</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="nutri-card fat">
+                                <div class="nutri-value text-danger">{{ nutrition_info.fat }}g</div>
+                                <div class="nutri-label">Fat</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="nutri-card fiber">
+                                <div class="nutri-value text-success">{{ nutrition_info.fiber }}g</div>
+                                <div class="nutri-label">Fiber</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 p-3 rounded-3 bg-light border text-center">
+                        <span class="text-muted d-block small">Serving Size</span>
+                        <strong class="text-dark">{{ content.serving_size }} ({{ recipe.servings }} serving{% if recipe.servings > 1 %}s{% endif %})</strong>
+                    </div>
+                    
+                    <div class="text-center mt-3">
+                        <span class="text-muted small italic">
+                            <i class="fa-solid fa-circle-info me-1"></i>Nutrition values are AI-generated estimates.
+                        </span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Healthy Alternatives -->
+            <div class="card border-0 rounded-4 mb-4">
+                <div class="card-header bg-transparent border-0 pt-4 pb-2 px-4">
+                    <h4 class="fw-bold m-0"><i class="fa-solid fa-heart-pulse text-orange me-2"></i>Healthy Alternatives</h4>
+                </div>
+                <div class="card-body px-4 pb-4 pt-2">
+                    <div class="mb-3">
+                        <h6 class="fw-bold text-success mb-1">Healthier Version</h6>
+                        <p class="text-muted small mb-0">{{ healthy_alternatives.healthier_alternative }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <h6 class="fw-bold text-success mb-1">Extra Protein Option</h6>
+                        <p class="text-muted small mb-0">{{ healthy_alternatives.extra_protein }}</p>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold text-success mb-1">Low-Calorie Option</h6>
+                        <p class="text-muted small mb-0">{{ healthy_alternatives.low_calorie }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Additional Cooking Tips -->
+            {% if cooking_tips %}
+            <div class="card border-0 rounded-4">
+                <div class="card-header bg-transparent border-0 pt-4 pb-2 px-4">
+                    <h4 class="fw-bold m-0"><i class="fa-solid fa-lightbulb text-warning me-2"></i>Cooking Tips</h4>
+                </div>
+                <div class="card-body px-4 pb-4 pt-2">
+                    <ul class="list-unstyled mb-0">
+                        {% for tip in cooking_tips %}
+                        <li class="d-flex align-items-start mb-2">
+                            <i class="fa-solid fa-circle-check text-success mt-1 me-2 small"></i>
+                            <span class="text-muted small">{{ tip }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div id="loadingOverlay" class="loading-overlay">
+    <div class="loading-container d-flex flex-column align-items-center">
+        <!-- Cooking Pot Animation -->
+        <div class="cooking-pot-animation">
+            <div class="pot-steam steam-1"></div>
+            <div class="pot-steam steam-2"></div>
+            <div class="pot-steam steam-3"></div>
+            <div class="pot-lid"></div>
+            <div class="pot-body"></div>
+            <div class="pot-handle-l"></div>
+            <div class="pot-handle-r"></div>
+        </div>
+        
+        <!-- Simple Spinner -->
+        <div class="spinner-border text-success mb-3" role="status" style="width: 2.5rem; height: 2.5rem; border-width: 0.25em;">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        
+        <h4 class="fw-bold text-success m-0">Generating Another Recipe...</h4>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleStep(element) {
+    element.classList.toggle('completed');
+    
+    // Toggle the icon
+    const iconSpan = element.querySelector('.step-icon span');
+    if (element.classList.contains('completed')) {
+        element.querySelector('.step-icon').classList.replace('bg-success', 'bg-secondary');
+        iconSpan.innerHTML = '<i class="fa-solid fa-check small"></i>';
+    } else {
+        element.querySelector('.step-icon').classList.replace('bg-secondary', 'bg-success');
+        // Find index position
+        const steps = Array.from(element.parentNode.children);
+        const index = steps.indexOf(element) + 1;
+        iconSpan.innerHTML = index;
+    }
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    const form = document.getElementById("generateAnotherForm");
+    const overlay = document.getElementById("loadingOverlay");
+
+    if (form) {
+        form.addEventListener("submit", function() {
+            overlay.style.display = "flex";
+        });
+    }
+});
+</script>
+{% endblock %}
